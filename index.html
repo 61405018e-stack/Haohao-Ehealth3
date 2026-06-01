@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>會議友善 AI 助理</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+      background: linear-gradient(180deg, #f4fbff 0%, #eaf4ff 48%, #fff8f3 100%);
+      color: #294052;
+    }
+
+    header {
+      padding: 54px 20px 42px;
+      text-align: center;
+      background: linear-gradient(135deg, #ffffff 0%, #e8f6ff 100%);
+      border-bottom: 1px solid #cfe7f7;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #dff3ff;
+      color: #2681b8;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 56px);
+      color: #2577a8;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      margin: 18px auto 0;
+      max-width: 860px;
+      font-size: 18px;
+      line-height: 1.9;
+      color: #4a6577;
+    }
+
+    main {
+      width: min(1080px, calc(100% - 32px));
+      margin: 34px auto 60px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #d4eaf6;
+      border-radius: 26px;
+      padding: 30px;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 44px rgba(72, 129, 166, 0.12);
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      color: #2577a8;
+      font-size: 26px;
+    }
+
+    h3 {
+      margin: 22px 0 12px;
+      color: #38596f;
+    }
+
+    p {
+      line-height: 1.8;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #355469;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #bddcec;
+      border-radius: 15px;
+      font-size: 16px;
+      color: #294052;
+      background: #fcfeff;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #52a9d8;
+      box-shadow: 0 0 0 4px rgba(82, 169, 216, 0.16);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .check-item {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 16px;
+      border: 1px solid #d5eaf5;
+      border-radius: 18px;
+      background: #f8fdff;
+    }
+
+    .check-item input {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+    }
+
+    .check-item span {
+      line-height: 1.7;
+    }
+
+    .notice {
+      padding: 18px;
+      border-radius: 18px;
+      background: #fff8ed;
+      border: 1px solid #f2d9b8;
+      color: #735736;
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 22px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #e0f4ff, #fff3e7);
+      border: 1px solid #cae6f6;
+    }
+
+    .level {
+      font-size: 34px;
+      font-weight: 900;
+      color: #e28a4b;
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #2f8fc1;
+      color: #ffffff;
+    }
+
+    .secondary {
+      background: #edf8ff;
+      color: #2577a8;
+      border: 1px solid #c8e4f3;
+    }
+
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 20px;
+      background: #fbfeff;
+      border: 1px solid #d1e7f5;
+      line-height: 1.85;
+      white-space: pre-wrap;
+    }
+
+    .mini-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .mini-card {
+      padding: 18px;
+      border-radius: 18px;
+      background: #f8fdff;
+      border: 1px solid #d6ebf6;
+      line-height: 1.7;
+    }
+
+    .mini-card strong {
+      display: block;
+      color: #2577a8;
+      margin-bottom: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: #5f7584;
+      font-size: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .grid, .mini-cards, .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .level {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">WHO 第六步驟 Do｜創意介入措施</div>
+    <h1>會議友善 AI 助理</h1>
+    <p class="subtitle">
+      協助主管與員工在會議安排前進行友善檢核，自動產生會議調整建議、主管提醒事項與會議通知文字，讓母性健康、復職支持與家庭友善原則落實在日常工作中。
+    </p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>一、會議基本資料</h2>
+      <div class="grid">
+        <div>
+          <label for="meetingName">會議名稱</label>
+          <input id="meetingName" type="text" placeholder="例如：部門週會、專案進度會議" />
+        </div>
+        <div>
+          <label for="host">會議召集人</label>
+          <input id="host" type="text" placeholder="例如：王主管" />
+        </div>
+        <div>
+          <label for="date">會議日期</label>
+          <input id="date" type="date" />
+        </div>
+        <div>
+          <label for="time">開始時間</label>
+          <input id="time" type="time" />
+        </div>
+        <div>
+          <label for="duration">預計會議長度</label>
+          <select id="duration">
+            <option value="30 分鐘以內">30 分鐘以內</option>
+            <option value="31 到 60 分鐘">31 到 60 分鐘</option>
+            <option value="61 到 90 分鐘">61 到 90 分鐘</option>
+            <option value="超過 90 分鐘">超過 90 分鐘</option>
+          </select>
+        </div>
+        <div>
+          <label for="format">會議形式</label>
+          <select id="format">
+            <option value="實體會議">實體會議</option>
+            <option value="線上會議">線上會議</option>
+            <option value="混合會議">混合會議</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>二、友善會議檢核</h2>
+      <div class="notice">
+        請勾選本次會議可能需要注意的情況。此工具不要求員工揭露懷孕或健康狀態，而是協助團隊建立更友善、可彈性參與的會議制度。
+      </div>
+
+      <div class="check-list">
+        <label class="check-item">
+          <input type="checkbox" data-score="1" data-title="提供線上或混合參與方式" />
+          <span>需要提供線上或混合參與方式，讓不方便到場者也能參與。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-score="1" data-title="避開過早或過晚時段" />
+          <span>需要避開早上太早、下班後或照顧責任較重的時段。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-score="1" data-title="安排中途休息" />
+          <span>會議時間較長，建議安排中途休息、喝水或暫離時間。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-score="1" data-title="提供會前議程" />
+          <span>需要提前提供會議議程、討論重點與需要準備的資料。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-score="1" data-title="提供會後摘要" />
+          <span>需要提供會後摘要、決議事項與待辦清單，降低資訊落差。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-score="1" data-title="降低高壓或突襲式討論" />
+          <span>本次會議可能有高壓、衝突或敏感討論，建議事先說明規則。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-score="1" data-title="允許暫離或關閉鏡頭" />
+          <span>需要允許短暫離席、關閉鏡頭或以文字補充意見。</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-score="1" data-title="確認會議室環境" />
+          <span>需要確認會議室座位、通風、飲水、廁所距離與無障礙環境。</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>三、其他需求</h2>
+      <textarea id="needs" placeholder="例如：希望會議不要超過一小時、需要會後摘要、需要保留線上參與選項、希望討論順序更清楚等。"></textarea>
+    </section>
+
+    <section class="card">
+      <div class="summary">
+        <div>
+          <h2>會議友善需求程度</h2>
+          <p>系統會依照勾選項目判斷本次會議需要調整的程度。</p>
+        </div>
+        <div class="level" id="friendlyLevel">尚未評估</div>
+      </div>
+
+      <div class="mini-cards">
+        <div class="mini-card">
+          <strong>友善安排</strong>
+          讓員工能彈性參與，降低身心壓力與資訊落差。
+        </div>
+        <div class="mini-card">
+          <strong>主管提醒</strong>
+          協助主管在會前先檢查時間、形式與支持需求。
+        </div>
+        <div class="mini-card">
+          <strong>會後追蹤</strong>
+          產出摘要與待辦，讓無法完整參與者也能掌握重點。
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="generateAdvice()">產生 AI 友善會議建議</button>
+        <button class="secondary" onclick="copyAdvice()">複製建議文字</button>
+        <button class="secondary" onclick="window.print()">列印或另存 PDF</button>
+      </div>
+
+      <div id="result" class="result"></div>
+    </section>
+  </main>
+
+  <footer>
+    好好生活 E-health 母性健康平台｜會議友善 AI 助理示範頁面
+  </footer>
+
+  <script>
+    const checks = document.querySelectorAll('input[type="checkbox"][data-score]');
+    const resultBox = document.getElementById('result');
+    const levelBox = document.getElementById('friendlyLevel');
+    const dateInput = document.getElementById('date');
+
+    dateInput.valueAsDate = new Date();
+
+    function getScore() {
+      let score = 0;
+      checks.forEach(item => {
+        if (item.checked) score += Number(item.dataset.score);
+      });
+      return score;
+    }
+
+    function updateLevel() {
+      const score = getScore();
+      if (score === 0) {
+        levelBox.textContent = '低度需求';
+      } else if (score <= 3) {
+        levelBox.textContent = '中度需求';
+      } else if (score <= 5) {
+        levelBox.textContent = '高度需求';
+      } else {
+        levelBox.textContent = '優先調整';
+      }
+    }
+
+    checks.forEach(item => item.addEventListener('change', updateLevel));
+
+    function getSelectedTitles() {
+      const selected = [];
+      checks.forEach(item => {
+        if (item.checked) selected.push(item.dataset.title);
+      });
+      return selected;
+    }
+
+    function buildAdvice(selected, duration, format) {
+      const advice = [];
+
+      if (selected.includes('提供線上或混合參與方式') || format === '實體會議') {
+        advice.push('建議提供線上參與或會議錄影／摘要，讓不方便到場的員工仍可掌握資訊。');
+      }
+      if (selected.includes('避開過早或過晚時段')) {
+        advice.push('建議將會議安排在核心工時內，避免早上太早、下班後或照顧責任較重的時段。');
+      }
+      if (selected.includes('安排中途休息') || duration === '超過 90 分鐘' || duration === '61 到 90 分鐘') {
+        advice.push('若會議超過一小時，建議每 50 分鐘安排 5 至 10 分鐘休息，並允許員工短暫離席。');
+      }
+      if (selected.includes('提供會前議程')) {
+        advice.push('建議於會議前一天提供議程、討論重點與需要準備的資料，降低臨時壓力。');
+      }
+      if (selected.includes('提供會後摘要')) {
+        advice.push('建議會後提供摘要、決議事項與待辦清單，讓未能完整參與者也能跟上進度。');
+      }
+      if (selected.includes('降低高壓或突襲式討論')) {
+        advice.push('若會議涉及敏感或高壓議題，建議先設定討論規則，避免突襲式點名或公開壓迫。');
+      }
+      if (selected.includes('允許暫離或關閉鏡頭')) {
+        advice.push('建議允許員工短暫離席、關閉鏡頭，或用文字方式補充意見。');
+      }
+      if (selected.includes('確認會議室環境')) {
+        advice.push('實體會議前應確認座位舒適度、通風、飲水、廁所距離與無障礙動線。');
+      }
+      if (advice.length === 0) {
+        advice.push('本次會議目前無明顯高需求項目，仍建議保留線上參與、會前議程與會後摘要作為基本友善措施。');
+      }
+
+      return advice;
+    }
+
+    function generateAdvice() {
+      const meetingName = document.getElementById('meetingName').value || '未命名會議';
+      const host = document.getElementById('host').value || '未填寫';
+      const date = document.getElementById('date').value || '未填寫';
+      const time = document.getElementById('time').value || '未填寫';
+      const duration = document.getElementById('duration').value;
+      const format = document.getElementById('format').value;
+      const needs = document.getElementById('needs').value || '無';
+      const selected = getSelectedTitles();
+      const score = getScore();
+
+      updateLevel();
+      const level = levelBox.textContent;
+      const advice = buildAdvice(selected, duration, format);
+
+      const message = `【會議友善 AI 助理建議】\n\n一、會議資料\n會議名稱：${meetingName}\n召集人：${host}\n日期：${date}\n時間：${time}\n長度：${duration}\n形式：${format}\n\n二、友善需求程度\n${level}（檢核項目 ${score} 項）\n\n三、已勾選的需求\n${selected.length ? selected.map(item => '・' + item).join('\n') : '・尚未勾選特殊需求'}\n\n四、AI 友善會議安排建議\n${advice.map(item => '・' + item).join('\n')}\n\n五、主管提醒事項\n・會前確認參與者是否需要線上參與、會後摘要或彈性發言方式。\n・避免要求員工公開說明健康或家庭照顧狀況。\n・若會議涉及高壓討論，請先建立尊重、輪流發言與不突襲點名的規則。\n\n六、可複製的會議通知文字\n各位好，本次「${meetingName}」將於 ${date} ${time} 舉行，會議形式為 ${format}，預計時間為 ${duration}。為落實友善會議原則，本次會議將盡量提供清楚議程、彈性參與方式與會後重點摘要。如有需要線上參與、短暫離席、會後補充或其他支持需求，可私下向召集人提出，無須公開說明個人健康或家庭狀況。\n\n七、其他需求\n${needs}`;
+
+      resultBox.textContent = message;
+      resultBox.style.display = 'block';
+      return message;
+    }
+
+    async function copyAdvice() {
+      const text = resultBox.style.display === 'block' ? resultBox.textContent : generateAdvice();
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('已複製會議友善建議！');
+      } catch (error) {
+        alert('無法自動複製，請手動選取文字複製。');
+      }
+    }
+
+    updateLevel();
+  </script>
+</body>
+</html>
